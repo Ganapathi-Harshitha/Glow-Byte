@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Glow Byte — Sky Lanterns</title>
+  <style>
+    :root{
+      --bg:#030316; --panel:rgba(255,255,255,0.03);
+      --accent:#ffb7d2; --accent2:#7be3ff; --muted:#9aa4b2; font-family:Poppins,system-ui,Arial;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#011022);color:#f3fbff}
+    .wrap{max-width:1100px;margin:18px auto;padding:18px}
+    header{display:flex;gap:12px;align-items:center}
+    header h1{margin:0;font-size:20px}
+    header p{margin:0;color:var(--muted);font-size:13px}
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px}
+    .layout{display:flex;gap:18px}
+    .left{flex:1}
+    .right{width:320px}
+
+    .sky{position:relative;border-radius:12px;overflow:hidden;height:560px;background:linear-gradient(180deg,#041028,#00111b);border:1px solid rgba(255,255,255,0.03)}
+    canvas{display:block;width:100%;height:100%}
+    .hud{position:absolute;left:14px;top:12px;z-index:20;color:var(--muted);font-size:14px}
+    .controls{position:absolute;right:14px;top:12px;z-index:20;display:flex;gap:8px}
+    .btn{background:linear-gradient(180deg,var(--accent),var(--accent2));border:none;padding:8px 12px;border-radius:10px;color:#041426;cursor:pointer;font-weight:700}
+    .small{font-size:13px;color:var(--muted)}
+    .right .card{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;margin-bottom:12px}
+    .theme-preview{height:56px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center}
+    footer{margin-top:12px;color:var(--muted);font-size:13px}
+
+    @media(max-width:920px){.layout{flex-direction:column}.right{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div style="width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#041426">GB</div>
+      <div>
+        <h1>Glow Byte — Sky Lanterns</h1>
+        <p>Release lanterns, combine runes, and create beautiful sky patterns. Relaxing, interactive, and visually rewarding.</p>
+      </div>
+    </header>
+
+    <div class="panel">
+      <div class="layout">
+        <div class="left">
+          <div class="sky" id="sky">
+            <div class="hud">Lanterns: <strong id="lanternCount">0</strong></div>
+            <div class="controls">
+              <select id="runeSelect" style="padding:8px;border-radius:8px;background:transparent;color:#eaf6ff;border:1px solid rgba(255,255,255,0.04)">
+                <option value="star">Star Rune</option>
+                <option value="moon">Moon Rune</option>
+                <option value="wave">Wave Rune</option>
+              </select>
+              <button id="releaseBtn" class="btn">Release</button>
+            </div>
+            <canvas id="skyCanvas"></canvas>
+          </div>
+          <div class="small" style="margin-top:8px">Click <strong>Release</strong> or click/tap the sky to send a lantern. Match two lanterns with the same rune nearby to form a pattern.</div>
+        </div>
+
+        <div class="right">
+          <div class="card"><div style="font-weight:700">Runes & Patterns</div>
+            <div style="margin-top:8px;color:var(--muted);font-size:13px">Each lantern carries a rune (Star, Moon, Wave). When two lanterns with the same rune meet close together, they form a pattern: constellations, crescent bloom, or aurora ribbon.</div>
+          </div>
+
+          <div class="card"><div style="font-weight:700">Themes</div>
+            <div class="small" style="margin-top:8px">Unlock night themes by creating patterns. Themes alter background and sky effects.</div>
+            <div style="margin-top:8px" class="theme-preview" id="themePreview">Theme: Night Sky</div>
+            <div style="margin-top:8px">
+              <button id="themeBtn" class="btn" style="background:linear-gradient(180deg,#7be3ff,#4bd2ff)">Change Theme</button>
+            </div>
+          </div>
+
+          <div class="card"><div style="font-weight:700">Stats</div>
+            <div style="margin-top:8px;color:var(--muted);font-size:13px">Patterns created: <strong id="patternCount">0</strong></div>
+            <div style="margin-top:6px;color:var(--muted);font-size:13px">Saved visuals persist in browser.</div>
+          </div>
+        </div>
+      </div>
+      <footer>Single-file interactive art game — save as <code>glowbyte-sky-lanterns.html</code></footer>
+    </div>
+  </div>
+
+<script>
+// Sky Lanterns — single-file HTML/CSS/JS
+const canvas = document.getElementById('skyCanvas');
+const sky = document.getElementById('sky');
+const ctx = canvas.getContext('2d');
+const releaseBtn = document.getElementById('releaseBtn');
+const runeSelect = document.getElementById('runeSelect');
+const lanternCountEl = document.getElementById('lanternCount');
+const patternCountEl = document.getElementById('patternCount');
+const themePreview = document.getElementById('themePreview');
+const themeBtn = document.getElementById('themeBtn');
+
+let W = sky.clientWidth, H = sky.clientHeight;
+function resize(){ W = sky.clientWidth; H = sky.clientHeight; canvas.width = W * devicePixelRatio; canvas.height = H * devicePixelRatio; canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+window.addEventListener('resize', resize); resize();
+
+// audio setup simple chime
+const AudioCtx = window.AudioContext || window.webkitAudioContext; let actx=null;
+function playChime(freq=600, dur=0.25){ try{ if(!actx) actx=new AudioCtx(); const o=actx.createOscillator(); const g=actx.createGain(); o.type='sine'; o.frequency.value=freq; o.connect(g); g.connect(actx.destination); g.gain.value=0.0001; o.start(); g.gain.exponentialRampToValueAtTime(0.08, actx.currentTime+0.02); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+dur); o.stop(actx.currentTime+dur+0.02);}catch(e){} }
+
+// state
+let lanterns = []; // active lanterns
+let patterns = []; // formed patterns
+let patternCount = 0;
+const runes = ['star','moon','wave'];
+let themeIndex = 0; const THEMES = ['Night Sky','Full Moon','Aurora'];
+
+// lantern physics
+function spawnLantern(x, y, rune){ const angle = (-Math.PI/2) + (Math.random()*0.6-0.3); const speed = 30 + Math.random()*40; const l = {x,y,vx:Math.cos(angle)*15 + (Math.random()*8-4), vy:-speed, rune, t:Date.now(), id:Math.random().toString(36).slice(2)}; lanterns.push(l); updateLanternCount(); }
+
+function updateLanternCount(){ lanternCountEl.textContent = lanterns.length; }
+
+// combine logic: if two lanterns with same rune are within distance threshold and moving slowly enough, create pattern
+function checkCombinations(){ for(let i=0;i<lanterns.length;i++){ for(let j=i+1;j<lanterns.length;j++){ const a = lanterns[i], b = lanterns[j]; if(a.rune !== b.rune) continue; const dx = a.x - b.x, dy = a.y - b.y; const d2 = dx*dx + dy*dy; const dist = Math.sqrt(d2); if(dist < 40){ // form pattern
+        createPattern((a.x+b.x)/2, (a.y+b.y)/2, a.rune); // remove both lanterns
+        lanterns.splice(j,1); lanterns.splice(i,1); playChime(700 + Math.random()*300, 0.18); patternCount++; patternCountEl.textContent = patternCount; updateLanternCount(); i--; break; } } } }
+
+function createPattern(x,y,rune){ const p = {x,y,rune,created:Date.now(), id:Math.random().toString(36).slice(2)}; patterns.push(p); // pattern visual effect
+  // unlock theme
+  if(patterns.length === 2 && themeIndex < 1){ themeIndex = 1; themePreview.textContent = 'Theme: Full Moon'; playChime(920,0.2); saveState(); }
+  if(patterns.length === 5 && themeIndex < 2){ themeIndex = 2; themePreview.textContent = 'Theme: Aurora'; playChime(1200,0.25); saveState(); }
+}
+
+// particle system for lantern glow
+let particles = [];
+function spawnParticles(x,y,col,amount=18){ for(let i=0;i<amount;i++){ const angle = Math.random()*Math.PI*2; const speed = 10 + Math.random()*60; particles.push({x,y,vx:Math.cos(angle)*speed, vy:Math.sin(angle)*speed, life:500 + Math.random()*600, born:Date.now(), col}); } }
+
+function draw(now){ ctx.clearRect(0,0,W,H);
+  // background per theme
+  if(themeIndex===0){ // Night Sky
+    const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#041428'); g.addColorStop(1,'#001218'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    // faint stars
+    ctx.fillStyle='rgba(255,255,255,0.06)'; for(let i=0;i<40;i++){ const sx = (i*73+ (now/100)%W) % W; const sy = (i*37 + Math.sin(now/1000 + i)*20) % H; ctx.fillRect(sx, sy, 1,1); }
+  } else if(themeIndex===1){ // Full Moon
+    const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0b1730'); g.addColorStop(1,'#00111b'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    // big moon
+    ctx.beginPath(); ctx.arc(W*0.8, H*0.18, 60, 0, Math.PI*2); ctx.fillStyle = 'rgba(255,255,220,0.12)'; ctx.fill();
+  } else { // Aurora
+    const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#021028'); g.addColorStop(1,'#001018'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    // aurora ribbons
+    for(let r=0;r<3;r++){ ctx.beginPath(); ctx.moveTo(0, 120 + r*60 + Math.sin(now/1000 + r)*30); for(let x=0;x<W;x+=40){ ctx.lineTo(x, 120 + r*60 + Math.sin((x/80)+now/1200 + r)*40); } ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fillStyle = `rgba(${80+r*60},${200-r*30},${220-r*30},0.04)`; ctx.fill(); }
+  }
+
+  // draw lanterns
+  for(let i=lanterns.length-1;i>=0;i--){ const L = lanterns[i]; // physics
+    L.vy += -9 * 0.016; // upward acceleration (negative vy is up) - simulate buoyancy diminishing
+    L.x += L.vx * 0.016; L.y += L.vy * 0.016;
+    // gentle sway
+    L.x += Math.sin((now + i*100)/800) * 0.3;
+    // draw
+    const hue = runeColor(L.rune);
+    ctx.beginPath(); const r = 10 + Math.max(0, -L.vy)*0.06; ctx.fillStyle = `rgba(${hue},0.95)`; ctx.shadowColor = `rgba(${hue},0.9)`; ctx.shadowBlur=18; ctx.ellipse(L.x, L.y, r*1.2, r*1.6, 0, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+    // wick
+    ctx.fillStyle='rgba(255,200,120,0.9)'; ctx.fillRect(L.x-1, L.y+ r*0.9, 2, 6);
+    // remove if offscreen
+    if(L.y < -80 || L.x < -80 || L.x > W+80){ lanterns.splice(i,1); updateLanternCount(); }
+  }
+
+  // patterns visuals
+  for(let i=patterns.length-1;i>=0;i--){ const p=patterns[i]; const age=(now - p.created); if(age>5000) patterns.splice(i,1); else { const prog = age/2000; drawPattern(p.x, p.y, p.rune, prog); } }
+
+  // particles
+  for(let i=particles.length-1;i>=0;i--){ const p=particles[i]; const age=(now - p.born); const prog = age / p.life; if(prog>1){ particles.splice(i,1); continue; } p.x += p.vx * 0.016; p.y += p.vy * 0.016; ctx.globalAlpha = 1-prog; ctx.beginPath(); ctx.fillStyle = p.col; ctx.arc(p.x, p.y, 2 + (1-prog)*3, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1; }
+
+  requestAnimationFrame(draw);
+}
+
+function runeColor(r){ if(r==='star') return '123,227,255'; if(r==='moon') return '255,143,177'; return '255,216,143'; }
+
+function drawPattern(x,y,rune,prog){ ctx.save(); ctx.globalCompositeOperation='lighter'; if(rune==='star'){ // constellation bloom
+    ctx.strokeStyle = `rgba(123,227,255,${1-prog})`; ctx.lineWidth=2; for(let i=0;i<6;i++){ const a = i*(Math.PI*2/6) + prog*2; const rx = x + Math.cos(a)*(30 + prog*80); const ry = y + Math.sin(a)*(20 + prog*40); ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(rx,ry); ctx.stroke(); ctx.beginPath(); ctx.arc(rx,ry,3 + prog*6,0,Math.PI*2); ctx.fillStyle=`rgba(123,227,255,${1-prog})`; ctx.fill(); }
+    spawnParticles(x,y,'rgba(123,227,255,0.9)',10);
+  } else if(rune==='moon'){ // crescent bloom
+    ctx.fillStyle = `rgba(255,143,177,${0.9 - prog*0.9})`; ctx.beginPath(); ctx.arc(x, y, 12+prog*36, 0, Math.PI*2); ctx.fill(); ctx.globalCompositeOperation='destination-out'; ctx.beginPath(); ctx.arc(x+8, y-4, 8+prog*20, 0, Math.PI*2); ctx.fill(); ctx.globalCompositeOperation='source-over'; spawnParticles(x,y,'rgba(255,143,177,0.9)',12);
+  } else { // wave / aurora ribbon
+    ctx.fillStyle = `rgba(255,216,143,${0.9 - prog*0.9})`; ctx.beginPath(); ctx.moveTo(x-40, y); for(let sx=x-40; sx<=x+40; sx+=10){ ctx.lineTo(sx, y + Math.sin((sx+prog*200)/10)*(8+prog*20)); } ctx.lineTo(x+40,y+80); ctx.lineTo(x-40,y+80); ctx.closePath(); ctx.fill(); spawnParticles(x,y,'rgba(255,216,143,0.9)',14);
+  } ctx.restore(); }
+
+// user interactions
+releaseBtn.addEventListener('click', ()=>{ const rune = runeSelect.value; // release from bottom center with slight random x
+  const x = W*0.5 + (Math.random()*160-80); const y = H - 20; spawnLantern(x,y,rune); playChime(700); saveState(); });
+
+sky.addEventListener('pointerdown', (e)=>{ const rect = sky.getBoundingClientRect(); const x = (e.clientX - rect.left); const y = (e.clientY - rect.top); const rune = runeSelect.value; spawnLantern(x,y,rune); playChime(640+Math.random()*240); saveState(); });
+
+// theme change
+themeBtn.addEventListener('click', ()=>{ themeIndex = (themeIndex+1) % THEMES.length; themePreview.textContent = 'Theme: ' + THEMES[themeIndex]; saveState(); });
+
+// main loop for physics/combines
+function tick(){ // integrate simple physics for lanterns
+  const now = performance.now(); for(let i=0;i<lanterns.length;i++){ const L = lanterns[i]; // apply gentle drag and upward buoyancy - L.vy negative goes up
+    L.vy += 6 * 0.016; // buoyancy reduces (towards zero upward)
+    L.x += L.vx * 0.016; L.y += L.vy * 0.016; }
+  checkCombinations(); requestAnimationFrame(tick); }
+requestAnimationFrame(tick);
+requestAnimationFrame(draw);
+
+// particles spawn helper
+function spawnParticles(x,y,col,amount=10){ for(let i=0;i<amount;i++){ const angle = Math.random()*Math.PI*2; const speed = 20 + Math.random()*80; particles.push({x,y,vx:Math.cos(angle)*speed, vy:Math.sin(angle)*speed, life:300 + Math.random()*700, born:performance.now(), col}); } }
+
+// persistence
+function saveState(){ const state = {patterns:patterns.length, themeIndex}; localStorage.setItem('glow_sky_v1', JSON.stringify(state)); }
+function loadState(){ const s = JSON.parse(localStorage.getItem('glow_sky_v1')||'{}'); if(s.themeIndex) themeIndex = s.themeIndex; if(s.patterns) { patternCount = s.patterns; patternCountEl.textContent = patternCount; } themePreview.textContent = 'Theme: ' + THEMES[themeIndex]; }
+loadState();
+
+// small chime wrapper
+function playChime(freq){ try{ if(!actx) actx = new AudioCtx(); const o = actx.createOscillator(); const g = actx.createGain(); o.type='sine'; o.frequency.value = freq; o.connect(g); g.connect(actx.destination); g.gain.value=0.0001; o.start(); g.gain.exponentialRampToValueAtTime(0.06, actx.currentTime+0.01); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+0.4); o.stop(actx.currentTime+0.45); } catch(e){} }
+
+// seed a few automatic lanterns for ambience
+setInterval(()=>{ const x = W*0.2 + Math.random()*W*0.6; spawnLantern(x, H-10, runes[Math.floor(Math.random()*runes.length)]); }, 3500);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Glow Byte — Customer Panel</title>
+
+  <style>
+    :root{
+      --pink:#ff007f;
+      --pink-dark:#c2185b;
+      --bg:#fff8f5;
+      --card:#ffffff;
+      --muted:#777;
+      --shadow: 0 6px 24px rgba(0,0,0,0.08);
+      --radius:12px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, "Poppins", Arial, sans-serif;
+      background:var(--bg);
+      color:#222;
+    }
+
+    .wrap{
+      display:flex;
+      min-height:100vh;
+      gap:24px;
+      max-width:1400px;
+      margin:18px auto;
+      padding:0 18px;
+    }
+
+    /* Sidebar */
+    aside{
+      width:240px;
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px 14px;
+      box-shadow:var(--shadow);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    .logo{
+      width:44px;height:44px;
+      background:var(--pink);
+      border-radius:10px;
+      display:grid;
+      place-items:center;
+      font-weight:700;
+      color:#fff;
+    }
+
+    nav.side{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+
+    nav.side a{
+      text-decoration:none;
+      padding:10px;
+      border-radius:10px;
+      font-weight:600;
+      color:#333;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    nav.side a:hover{
+      background:#ffe3f0;
+      color:var(--pink-dark);
+    }
+
+    /* Main */
+    main{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+
+    .topbar{
+      background:var(--card);
+      padding:14px;
+      box-shadow:var(--shadow);
+      border-radius:var(--radius);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .user-avatar{
+      width:40px;height:40px;
+      border-radius:10px;
+      background:var(--pink);
+      display:grid;
+      place-items:center;
+      color:#fff;
+      font-weight:700;
+    }
+
+    .panel{
+      background:var(--card);
+      padding:20px;
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+
+    .panel h3{
+      margin-top:0;
+      color:var(--pink-dark);
+    }
+
+    .service-card{
+      background:#fff;
+      padding:16px;
+      border-radius:14px;
+      margin-bottom:16px;
+      box-shadow:var(--shadow);
+    }
+
+    .btn{
+      padding:10px 16px;
+      border-radius:8px;
+      border:none;
+      cursor:pointer;
+      font-weight:600;
+    }
+    .btn-primary{
+      background:var(--pink);
+      color:#fff;
+    }
+    .btn-outline{
+      background:#fff;
+      border:1px solid #ffb6d5;
+      color:var(--pink-dark);
+    }
+
+    /* responsive */
+    @media(max-width:900px){
+      aside{display:none}
+      .wrap{padding:0 12px}
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- SIDEBAR -->
+  <aside>
+    <div class="brand">
+      <div class="logo">GB</div>
+      <div>
+        <h3 style="margin:0">Glow Byte</h3>
+        <small style="color:var(--muted)">Customer</small>
+      </div>
+    </div>
+
+    <nav class="side">
+      <a href="#home">🏠 Home</a>
+      <a href="#services">💅 Services</a>
+      <a href="#cart">🛒 Cart</a>
+      <a href="#History">📋 History</a>
+      <a href="#book">📝 Book Appointment</a>
+      <a href="#mybookings">📅 My Bookings</a>
+      <a href="#Setting">☸️ Setting</a>
+      <a href="#contact">📞 Contact</a>
+      <a href="#logout" style="color:#d32f2f">🔓 Logout</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <main>
+
+    <!-- top -->
+    <div class="topbar">
+      <div class="muted">Welcome back, <strong>Customer</strong></div>
+      <div class="user-avatar">C</div>
+    </div>
+
+    <!-- HOME -->
+    <section class="panel" id="home">
+      <h3>✨ Welcome to Glow Byte</h3>
+      <p>Your beauty, our responsibility. Explore our services and book your appointment instantly.</p>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="panel" id="services">
+      <h3>Our Services</h3>
+<a href="NewHenna.html" class="service-card">
+            <div class="service-content">
+        <h3><b>Henna</b></h3></a>
+        <p>Beautiful mehndi and henna designs for weddings, parties, and festivals.</p>
+      </div>
+    
+<a href="NewWaxing.html" class="service-card">
+            <div class="service-content">
+        <h3><b>Waxing</b></h3></a>
+        <p>Full body, arms, legs, and bikini waxing for smooth and silky skin.</p>
+      </div>
+
+  <a href="NewThreading.html" class="service-card">
+            <div class="service-content">
+        <h3><b>Threading</b></h3></a>
+        <p>Perfectly shaped eyebrows, upper lip, and full-face threading services.</p>
+      </div>
+      
+      <a href="NewNail.html" class="service-card">
+            <div class="service-content">
+        <h3><b>Nail</b></h3></a>
+<p>Trendy nail art, manicures, pedicures, and relaxing nail spa treatments.</p>     
+ </div>
+
+      <a href="NewSpa.html" class="service-card">
+            <div class="service-content">
+        <h3><b>Spa</b></h3></a>
+<p>Relax and refresh with our soothing spa and body therapies for total wellness.</p>
+ </div>
+     
+     <a href="NewMakeup.html" class="service-card">
+            <div class="service-content">
+        <h3><b>Makeup</b></h3></a>
+        <p>Bridal makeup, party looks, and everyday glam by professional artists.</p>
+ </div>
+      
+      <a href="NewHair.html" class="service-card">
+            <div class="service-content">
+        <h3><b>Hair</b></h3></a>
+        <p>Professional haircuts, styling, coloring, keratin, and spa treatments.</p>
+ </div>
+      
+       <a href="NewFacial.html" class="service-card">
+            <div class="service-content">
+        <h3><b>Facial</b></h3></a>
+        <p>Hydrating, anti-aging, and glow-enhancing facials to rejuvenate your skin.</p>
+ </div>
+      
+             
+
+    </section>
+
+    <!-- BOOKING -->
+    <section class="panel" id="book">
+      <h3>Book an Appointment</h3>
+
+      <label>Full Name</label>
+      <input type="text" id="custName" style="width:100%;padding:10px;border-radius:8px;border:1px solid #eee">
+
+      <label style="margin-top:10px">Select Service</label>
+      <select id="custService" style="width:100%;padding:10px;border-radius:8px;border:1px solid #eee">
+        <option value="">Choose service</option>
+        <option>HD Bridal Makeup</option>
+        <option>Pre-Bridal Glow</option>
+        <option>Hair Styling</option>
+        <option>Nail Art</option>
+      </select>
+
+      <label style="margin-top:10px">Date</label>
+      <input type="date" id="custDate" style="width:100%;padding:10px;border-radius:8px;border:1px solid #eee">
+
+      <label style="margin-top:10px">Time</label>
+      <input type="time" id="custTime" style="width:100%;padding:10px;border-radius:8px;border:1px solid:#eee">
+
+      <button class="btn btn-primary" onclick="confirmBooking()" style="margin-top:15px">Confirm Booking</button>
+    </section>
+
+    <!-- MY BOOKINGS -->
+    <section class="panel" id="mybookings">
+      <h3>My Bookings</h3>
+
+      <div class="service-card">
+        <strong>HD Bridal Makeup</strong><br>
+        Date: 2025-11-20 — 09:30 AM<br>
+        <span style="color:green">● Confirmed</span>
+      </div>
+
+      <div class="service-card">
+        <strong>Hair Styling</strong><br>
+        Date: 2025-11-22 — 02:00 PM<br>
+        <span style="color:orange">● Pending</span>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="panel" id="profile">
+      <h3>My Profile</h3>
+
+      <label>Name</label>
+      <input style="width:100%;padding:10px;border-radius:8px;border:1px solid #eee" value="Customer Name">
+
+      <label style="margin-top:10px">Email</label>
+      <input style="width:100%;padding:10px;border-radius:8px;border:1px solid #eee" value="customer@example.com">
+
+      <label style="margin-top:10px">Phone</label>
+      <input style="width:100%;padding:10px;border-radius:8px;border:1px solid #eee" value="+91 9876543210">
+
+      <button class="btn btn-primary" style="margin-top:15px">Update Profile</button>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="panel" id="contact">
+      <h3>Contact Us</h3>
+      <p>📞 +91 98765 43210</p>
+      <p>📧 contact@glowbyte.com</p>
+      <p>📍 Hyderabad, India</p>
+    </section>
+
+    <footer style="text-align:center;color:var(--muted);padding:14px">
+      Glow Byte Customer • © 2025
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  function bookNow(service){
+    document.getElementById("custService").value = service;
+    window.location.hash = "#book";
+  }
+
+  function confirmBooking(){
+    let n = custName.value;
+    let s = custService.value;
+    let d = custDate.value;
+    let t = custTime.value;
+
+    if(!n || !s || !d || !t){
+      alert("Please fill all fields.");
+      return;
+    }
+    alert("Booking submitted!\nService: "+s+"\nDate: "+d+" "+t);
+  }
+</script>
+
+</body>
+</html>

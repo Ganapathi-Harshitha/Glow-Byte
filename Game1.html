@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Glow Byte — Package Dash (SFX)</title>
+  <style>
+    /* Simple, modern styling inspired by Glow Byte */
+    :root{
+      --bg:#0f1724; /* deep navy */
+      --panel:#0b1220;
+      --accent:#ff8fb1; /* pink */
+      --accent2:#7be3ff; /* aqua */
+      --muted:#9aa4b2;
+      --glass: rgba(255,255,255,0.04);
+      font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#071028 120%);color:white}
+    .wrap{max-width:960px;margin:28px auto;padding:20px}
+
+    header{display:flex;align-items:center;gap:16px}
+    header h1{font-size:20px;margin:0}
+    header p{margin:0;color:var(--muted);font-size:13px}
+
+    .panel{background:linear-gradient(180deg,var(--panel),rgba(255,255,255,0.02));border-radius:14px;padding:18px;box-shadow:0 6px 24px rgba(2,6,23,0.6)}
+
+    .game-row{display:flex;gap:18px;margin-top:14px}
+    .left {flex:1;min-width:300px}
+    .right {width:220px}
+
+    /* Game area */
+    .game-area{position:relative;height:480px;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,#071227,#071a2b);box-shadow:inset 0 0 40px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.03)}
+    .hud{display:flex;justify-content:space-between;padding:10px;color:var(--muted);font-size:14px}
+
+    /* Player */
+    .player{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);width:64px;height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+    .player .box{width:54px;height:54px;border-radius:10px;background:linear-gradient(180deg,var(--accent),#ff6b9a);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+
+    /* Items */
+    .item{position:absolute;width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#072033}
+    .good{background:linear-gradient(180deg,var(--accent2),#5be0ff);box-shadow:0 8px 18px rgba(123,227,255,0.16)}
+    .bad{background:linear-gradient(180deg,#ffd08f,#ffb36b);box-shadow:0 8px 18px rgba(255,179,107,0.12)}
+
+    /* Right panel */
+    .right .card{background:var(--glass);padding:12px;border-radius:8px;margin-bottom:12px}
+    .controls{display:flex;gap:8px;justify-content:center;margin-top:8px}
+    .btn{padding:8px 12px;border-radius:8px;border:none;background:linear-gradient(180deg,var(--accent),#ff6b9a);color:white;cursor:pointer}
+    .small{font-size:13px;color:var(--muted)}
+
+    footer{margin-top:12px;color:var(--muted);font-size:13px}
+
+    /* Mobile touch controls */
+    .touch-row{display:none;margin-top:8px;gap:10px;justify-content:center}
+    .touch-btn{background:rgba(255,255,255,0.03);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)}
+
+    @media (max-width:800px){
+      .game-row{flex-direction:column}
+      .right{width:100%}
+      .touch-row{display:flex}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div style="width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700">GB</div>
+      <div>
+        <h1>Glow Byte — Package Dash</h1>
+        <p>Collect glowing beauty packages and score points. Avoid the cracked boxes!</p>
+      </div>
+    </header>
+
+    <div class="panel">
+      <div class="game-row">
+        <div class="left">
+          <div class="game-area" id="gameArea">
+            <div class="hud">
+              <div>Score: <span id="score">0</span></div>
+              <div>Lives: <span id="lives">3</span></div>
+            </div>
+
+            <!-- Player and dynamic items go here -->
+            <div class="player" id="player">
+              <div class="box">✨</div>
+            </div>
+
+            <!-- overlay messages -->
+            <div id="message" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:34px;font-weight:700;opacity:0;transition:opacity .3s"></div>
+
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:10px;align-items:center">
+            <button class="btn" id="startBtn">Start</button>
+            <button class="btn" id="muteBtn" style="background:linear-gradient(180deg,#7be3ff,#4bd2ff)">Sound: On</button>
+            <div class="small">Use ← → or A / D to move. Tap controls on mobile.</div>
+          </div>
+
+          <div class="touch-row">
+            <div class="touch-btn" id="leftTouch">◀</div>
+            <div class="touch-btn" id="rightTouch">▶</div>
+          </div>
+
+        </div>
+
+        <div class="right">
+          <div class="card">
+            <div style="font-weight:700">How to play</div>
+            <div class="small">Collect glowing packages (blue) to gain score. Avoid cracked packages (orange) which cost a life. Game speeds up over time.</div>
+          </div>
+          <div class="card">
+            <div style="font-weight:700">High Scores</div>
+            <ol id="highscores" class="small" style="margin:8px 0 0 16px;padding:0"></ol>
+          </div>
+          <div class="card">
+            <div style="font-weight:700">Stats</div>
+            <div class="small">Time played: <span id="timePlayed">0s</span></div>
+          </div>
+        </div>
+      </div>
+
+      <footer>Made for the Glow Byte project — small single-file demo game.</footer>
+    </div>
+  </div>
+
+  <script>
+    // Game variables
+    const gameArea = document.getElementById('gameArea');
+    const player = document.getElementById('player');
+    const scoreEl = document.getElementById('score');
+    const livesEl = document.getElementById('lives');
+    const startBtn = document.getElementById('startBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const message = document.getElementById('message');
+    const highscoresList = document.getElementById('highscores');
+    const timePlayedEl = document.getElementById('timePlayed');
+
+    let width, height;
+    let playerX = 0; // centered
+    let speed = 6; // player speed
+    let items = [];
+    let score = 0;
+    let lives = 3;
+    let running = false;
+    let lastSpawn = 0;
+    let spawnInterval = 1000; // ms
+    let lastTime = 0;
+    let elapsed = 0;
+    let soundOn = true;
+
+    // Audio (WebAudio) setup
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function ensureAudio(){ if(!actx){ try{ actx = new AudioCtx(); }catch(e){ actx = null; } } }
+
+    function playCollect(){ if(!soundOn) return; try{ ensureAudio(); const o = actx.createOscillator(); const g = actx.createGain(); o.type = 'sine'; o.frequency.value = 700 + Math.random()*200; o.connect(g); g.connect(actx.destination); g.gain.value = 0.0001; o.start(); g.gain.exponentialRampToValueAtTime(0.12, actx.currentTime+0.01); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+0.18); o.stop(actx.currentTime+0.2); }catch(e){} }
+    function playHit(){ if(!soundOn) return; try{ ensureAudio(); const o = actx.createOscillator(); const g = actx.createGain(); o.type = 'square'; o.frequency.value = 180; o.connect(g); g.connect(actx.destination); g.gain.value = 0.0001; o.start(); g.gain.exponentialRampToValueAtTime(0.08, actx.currentTime+0.01); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+0.5); o.stop(actx.currentTime+0.52); }catch(e){} }
+    function playPower(){ if(!soundOn) return; try{ ensureAudio(); const o = actx.createOscillator(); const g = actx.createGain(); o.type = 'sawtooth'; o.frequency.value = 420; o.connect(g); g.connect(actx.destination); g.gain.value = 0.0001; o.start(); g.gain.exponentialRampToValueAtTime(0.14, actx.currentTime+0.01); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+0.6); o.stop(actx.currentTime+0.65); }catch(e){} }
+    function playGameOver(){ if(!soundOn) return; try{ ensureAudio(); const o1 = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain(); o1.type = 'sawtooth'; o2.type = 'sine'; o1.frequency.value = 220; o2.frequency.value = 110; o1.connect(g); o2.connect(g); g.connect(actx.destination); g.gain.value = 0.0001; o1.start(); o2.start(); g.gain.exponentialRampToValueAtTime(0.12, actx.currentTime+0.02); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+1.0); o1.stop(actx.currentTime+1.05); o2.stop(actx.currentTime+1.05); }catch(e){} }
+
+    function toggleSound(){ soundOn = !soundOn; muteBtn.textContent = 'Sound: ' + (soundOn ? 'On' : 'Off'); if(!soundOn && actx) { try{ actx.suspend(); }catch(e){} } else if(soundOn && actx) { try{ actx.resume(); }catch(e){} } }
+    muteBtn.addEventListener('click', toggleSound);
+
+    function resize() {
+      const rect = gameArea.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      // set player position
+      player.style.left = width/2 - player.offsetWidth/2 + 'px';
+      playerX = width/2 - player.offsetWidth/2;
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    function startGame(){
+      // reset
+      items.forEach(i=>i.el.remove());
+      items = [];
+      score = 0; lives = 3; spawnInterval = 1000; elapsed = 0;
+      scoreEl.textContent = score; livesEl.textContent = lives; timePlayedEl.textContent = '0s';
+      running = true; lastTime = performance.now(); lastSpawn = 0;
+      startBtn.textContent = 'Restart';
+      message.style.opacity = 0;
+      // ensure audio unlocked on user action
+      try{ ensureAudio(); if(actx && actx.state==='suspended') actx.resume(); }catch(e){}
+      requestAnimationFrame(loop);
+    }
+
+    function endGame(){
+      running = false;
+      message.textContent = 'Game Over';
+      message.style.opacity = 1;
+      playGameOver();
+      // store highscore
+      const hs = JSON.parse(localStorage.getItem('glow_highscores')||'[]');
+      hs.push({score, date:Date.now()});
+      hs.sort((a,b)=>b.score-a.score);
+      localStorage.setItem('glow_highscores', JSON.stringify(hs.slice(0,5)));
+      renderHighscores();
+    }
+
+    function renderHighscores(){
+      const hs = JSON.parse(localStorage.getItem('glow_highscores')||'[]');
+      highscoresList.innerHTML='';
+      if(hs.length===0){highscoresList.innerHTML='<li class="small">No scores yet.</li>';return}
+      hs.forEach(h=>{
+        const li = document.createElement('li'); li.className='small';
+        const d = new Date(h.date);
+        li.textContent = `${h.score} pts — ${d.toLocaleDateString()} ${d.toLocaleTimeString()}`;
+        highscoresList.appendChild(li);
+      })
+    }
+
+    function spawnItem(){
+      const el = document.createElement('div');
+      const isGood = Math.random() < 0.78; // mostly good
+      el.className = 'item ' + (isGood? 'good':'bad');
+      el.textContent = isGood? 'P':'!';
+      const size = 44;
+      const x = Math.random() * (width - size);
+      el.style.left = x + 'px';
+      el.style.top = '-60px';
+      gameArea.appendChild(el);
+      const speedY = 80 + Math.random()*120 + elapsed*4; // gets faster
+      items.push({el, x, y:-60, w:size, h:size, speedY, isGood});
+    }
+
+    function loop(now){
+      if(!running) return;
+      const dt = Math.min(40, now - lastTime);
+      lastTime = now;
+      elapsed += dt/1000;
+
+      // spawn logic
+      lastSpawn += dt;
+      if(lastSpawn > spawnInterval){ spawnItem(); lastSpawn = 0; spawnInterval = Math.max(350, 1000 - elapsed*60); }
+
+      // player movement from keys set by handlers
+      updateItems(dt/1000);
+
+      // update HUD
+      scoreEl.textContent = score;
+      livesEl.textContent = lives;
+      timePlayedEl.textContent = Math.floor(elapsed) + 's';
+
+      if(lives <= 0){ endGame(); return }
+
+      requestAnimationFrame(loop);
+    }
+
+    function updateItems(dt){
+      // move items
+      for(let i=items.length-1;i>=0;i--){
+        const it = items[i];
+        it.y += it.speedY * dt;
+        it.el.style.top = it.y + 'px';
+
+        // check collision with player
+        const px = playerX; const py = height - player.offsetHeight - 16;
+        if(rectsOverlap(px,py,player.offsetWidth,player.offsetHeight,it.x,it.y,it.w,it.h)){
+          // collision
+          if(it.isGood){ score += 10; playCollect(); }
+          else { lives -= 1; playHit(); flashMessage('-1 life'); }
+          it.el.remove(); items.splice(i,1);
+          continue;
+        }
+
+        // remove if offscreen
+        if(it.y > height + 80){ it.el.remove(); items.splice(i,1); }
+      }
+    }
+
+    function rectsOverlap(x1,y1,w1,h1,x2,y2,w2,h2){
+      return !(x1+w1 < x2 || x2+w2 < x1 || y1+h1 < y2 || y2+h2 < y1);
+    }
+
+    function flashMessage(txt){
+      message.textContent = txt;
+      message.style.opacity = 1;
+      setTimeout(()=>{message.style.opacity = 0},700);
+    }
+
+    // Input handling
+    let leftDown = false, rightDown = false;
+    document.addEventListener('keydown', e=>{
+      if(e.key === 'ArrowLeft' || e.key==='a' || e.key==='A') leftDown = true;
+      if(e.key === 'ArrowRight' || e.key==='d' || e.key==='D') rightDown = true;
+      if(e.key === 'Enter' && !running) startGame();
+    });
+    document.addEventListener('keyup', e=>{
+      if(e.key === 'ArrowLeft' || e.key==='a' || e.key==='A') leftDown = false;
+      if(e.key === 'ArrowRight' || e.key==='d' || e.key==='D') rightDown = false;
+    });
+
+    // touch controls
+    document.getElementById('leftTouch').addEventListener('touchstart',e=>{leftDown=true});
+    document.getElementById('leftTouch').addEventListener('touchend',e=>{leftDown=false});
+    document.getElementById('rightTouch').addEventListener('touchstart',e=>{rightDown=true});
+    document.getElementById('rightTouch').addEventListener('touchend',e=>{rightDown=false});
+
+    // continuous movement loop
+    function movementTick(){
+      if(leftDown) { playerX = Math.max(8, playerX - speed); }
+      if(rightDown) { playerX = Math.min(width - player.offsetWidth - 8, playerX + speed); }
+      player.style.left = playerX + 'px';
+      requestAnimationFrame(movementTick);
+    }
+    movementTick();
+
+    // periodically accelerate difficulty
+    setInterval(()=>{ speed = 4 + Math.min(12, 4 + Math.floor(elapsed/6)); },1000);
+
+    // Start/Restart button
+    startBtn.addEventListener('click', ()=>{ startGame(); });
+
+    // initialize highscores
+    renderHighscores();
+
+    // small auto movement using mouse drag on game area
+    let dragging = false; gameArea.addEventListener('pointerdown', e=>{ dragging=true; moveToPointer(e); });
+    window.addEventListener('pointermove', e=>{ if(dragging) moveToPointer(e); });
+    window.addEventListener('pointerup', ()=>{ dragging=false; });
+    function moveToPointer(e){
+      const rect = gameArea.getBoundingClientRect();
+      const px = e.clientX - rect.left - player.offsetWidth/2;
+      playerX = Math.max(8, Math.min(width - player.offsetWidth - 8, px));
+      player.style.left = playerX + 'px';
+    }
+
+    // keep player centered on load
+    window.addEventListener('load', ()=>{resize(); player.style.left = playerX + 'px';});
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<?php
+session_start();
+if (!isset($_SESSION['cid'])) {
+    header("Location: Login.html");
+    exit();
+}
+
+$conn = new mysqli("localhost", "root", "", "project");
+$cid = $_SESSION['cid'];
+
+$stmt = $conn->prepare(
+    "SELECT product_name, price, quantity FROM cart WHERE cid=?"
+);
+$stmt->bind_param("i", $cid);
+$stmt->execute();
+$stmt->store_result();
+$stmt->bind_result($product, $price, $qty);
+?>
+<!DOCTYPE html>
+<html>
+<head>
+<title>Your Cart</title>
+</head>
+<body>
+
+<h2>Your Cart</h2>
+
+<?php if ($stmt->num_rows == 0): ?>
+    <p>Cart is empty</p>
+<?php else: ?>
+<table border="1" cellpadding="10">
+<tr>
+    <th>Product</th>
+    <th>Price</th>
+    <th>Qty</th>
+    <th>Total</th>
+</tr>
+
+<?php
+$grand = 0;
+while ($stmt->fetch()):
+    $total = $price * $qty;
+    $grand += $total;
+?>
+<tr>
+    <td><?= htmlspecialchars($product) ?></td>
+    <td><?= $price ?></td>
+    <td><?= $qty ?></td>
+    <td><?= $total ?></td>
+</tr>
+<?php endwhile; ?>
+</table>
+
+<h3>Grand Total: ₹<?= $grand ?></h3>
+<?php endif; ?>
+
+<a href="products.php">Back to Products</a>
+
+</body>
+</html>

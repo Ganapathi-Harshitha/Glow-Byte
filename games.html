@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Glow Byte — Games</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #fff8f5;
+      --panel: rgba(255,255,255,0.92);
+      --accent: #ff007f;
+      --accent-2: #ff66a3;
+      --muted: #6b6b7a;
+      --shadow: 0 10px 28px rgba(0,0,0,0.10);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Poppins', sans-serif; background: var(--bg); }
+
+    /* Header */
+    header {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+    }
+    .logo {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.22);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 18px;
+    }
+    nav a {
+      margin-left: 18px;
+      color: white;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    nav a:hover {
+      background: rgba(255,255,255,0.18);
+    }
+    .logout-btn {
+      padding: 8px 12px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 8px;
+      color: white;
+      font-weight: 600;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 20px;
+    }
+
+    .hero {
+      background: white;
+      padding: 18px 20px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+    }
+    .hero h2 {
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    /* GAME CARDS GRID */
+    .grid {
+      display: grid;
+      gap: 22px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      align-items: stretch;
+    }
+
+    /* Card Style */
+    .card {
+      background: var(--panel);
+      padding: 18px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0,0,0,0.05);
+      transition: transform .2s ease, box-shadow .2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 200px; /* Equal height for all cards */
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.15);
+    }
+
+    .card .icon {
+      font-size: 38px;
+      margin-bottom: 10px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 18px;
+      color: #1b1230;
+    }
+
+    .card p {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 30px;
+      background: #0b0b0b;
+      color: white;
+      text-align: center;
+      padding: 16px 10px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div style="display:flex; align-items:center; gap:12px;">
+    <div class="logo">GB</div>
+    <h1 style="font-size:20px;">Glow Byte — Games</h1>
+  </div>
+
+  <nav>
+    <a href="cart.php" class="nav-link">
+      🛒 Cart
+    </a>
+
+    <a href="customer.php" class="nav-link">
+      Dashboard
+    </a>
+
+    <a href="Logout.php" class="logout-btn">
+      Log Out
+    </a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <div class="hero">
+    <h2>Play & Win Rewards 🎮</h2>
+    <p>Enjoy mini-games and quizzes designed just for Glow Byte customers!</p>
+  </div>
+
+  <div class="grid">
+
+    <a class="card" href="Game1.html">
+      <div>
+        <div class="icon">📦</div>
+        <h3>Package Dash</h3>
+        <p>Collect beauty packages before the timer ends.</p>
+      </div>
+    </a>
+
+    <a class="card" href="Game2.html">
+      <div>
+        <div class="icon">🫧</div>
+        <h3>Pop the Bubbles</h3>
+        <p>Tap & pop bubbles to earn points.</p>
+      </div>
+    </a>
+
+    <a class="card" href="Game3.html">
+      <div>
+        <div class="icon">🟩</div>
+        <h3>Glow Tiles Memory Rush</h3>
+        <p>Remember the glow pattern & repeat!</p>
+      </div>
+    </a>
+
+    <a class="card" href="Game4.html">
+      <div>
+        <div class="icon">🏮</div>
+        <h3>Sky Lanterns</h3>
+        <p>Fly lanterns & unlock constellations.</p>
+      </div>
+    </a>
+
+    <a class="card" href="Quiz.html">
+      <div>
+        <div class="icon">❓</div>
+        <h3>Beauty Quiz</h3>
+        <p>Answer 10 questions & win rewards.</p>
+      </div>
+    </a>
+
+  </div>
+
+  <footer>
+    © <span id="year"></span> Glow Byte — Play & Earn Rewards
+  </footer>
+
+</div>
+
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>

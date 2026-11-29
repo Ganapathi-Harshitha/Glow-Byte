@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Glow Byte — Pop the Bubbles</title>
+  <style>
+    :root{
+      --bg: #071028;
+      --card: rgba(255,255,255,0.03);
+      --accent: #ff8fb1;
+      --accent2: #7be3ff;
+      --muted: #9aa4b2;
+      font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#02101a);color:white}
+    .wrap{max-width:980px;margin:28px auto;padding:18px}
+    header{display:flex;gap:12px;align-items:center}
+    header h1{margin:0;font-size:20px}
+    header p{margin:0;color:var(--muted);font-size:13px}
+
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:12px}
+    .game-row{display:flex;gap:18px}
+    .left{flex:1}
+    .right{width:260px}
+
+    .play-area{position:relative;height:520px;border-radius:12px;overflow:hidden;background:radial-gradient(1200px 500px at 20% 10%, rgba(123,227,255,0.06), transparent), linear-gradient(180deg,#041426,#02131a);border:1px solid rgba(255,255,255,0.03)}
+    .topbar{display:flex;justify-content:space-between;padding:12px;color:var(--muted);gap:8px;align-items:center}
+    .btn{background:linear-gradient(180deg,var(--accent),#ff6b9a);border:none;padding:8px 12px;border-radius:8px;color:white;cursor:pointer}
+
+    .bubble{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer;user-select:none;box-shadow:0 10px 36px rgba(0,0,0,0.4)}
+    .bubble .glow{position:absolute;inset:0;border-radius:50%;filter:blur(20px);opacity:0.6}
+
+    .stats{font-size:14px;color:var(--muted);margin-top:10px}
+    .right .card{background:var(--card);padding:12px;border-radius:10px;margin-bottom:12px}
+
+    .message{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:34px;font-weight:700;opacity:0;transition:opacity .25s}
+    footer{margin-top:12px;color:var(--muted);font-size:13px}
+
+    @media(max-width:900px){.game-row{flex-direction:column}.right{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div style="width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700">GB</div>
+      <div>
+        <h1>Glow Byte — Pop the Bubbles</h1>
+        <p>Click colorful bubbles to pop them and build combos. Fast, click-based arcade — no keyboard needed.</p>
+      </div>
+    </header>
+
+    <div class="panel">
+      <div class="game-row">
+        <div class="left">
+          <div class="play-area" id="playArea">
+            <div class="topbar">
+              <div style="display:flex;gap:12px;align-items:center"><div>Score: <strong id="score">0</strong></div><div>Combo: <strong id="combo">0</strong></div></div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <select id="difficulty" title="Difficulty">
+                  <option value="easy">Easy</option>
+                  <option value="normal" selected>Normal</option>
+                  <option value="hard">Hard</option>
+                </select>
+                <button id="startBtn" class="btn">Start</button>
+                <button id="muteBtn" class="btn" style="background:linear-gradient(180deg,#7be3ff,#4bd2ff)">Sound: On</button>
+              </div>
+            </div>
+
+            <div id="message" class="message"></div>
+          </div>
+
+          <div class="stats">Click bubbles to pop them. Different colors give different points. Pop multiple quickly to build combos and multipliers.</div>
+        </div>
+
+        <div class="right">
+          <div class="card">
+            <div style="font-weight:700">How it works</div>
+            <div style="margin-top:8px;color:var(--muted);font-size:13px">Bubbles spawn and float upwards. Click a bubble to pop it. Popping same-color bubbles in quick succession increases combo and multiplier. Missed bubbles reduce lives.</div>
+          </div>
+
+          <div class="card">
+            <div style="font-weight:700">Legend</div>
+            <ul style="margin:8px 0 0 16px;color:var(--muted);font-size:13px">
+              <li><strong>Blue</strong> — +10 points</li>
+              <li><strong>Pink</strong> — +20 points</li>
+              <li><strong>Gold</strong> — +50 points</li>
+              <li>Combo multiplies score, pop quickly for best results.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div style="font-weight:700">Game Stats</div>
+            <div style="margin-top:8px;color:var(--muted);font-size:13px">Time: <span id="timePlayed">0s</span></div>
+            <div style="margin-top:6px;color:var(--muted);font-size:13px">Lives: <span id="lives">5</span></div>
+          </div>
+        </div>
+      </div>
+
+      <footer>Single-file demo — open in browser to play.</footer>
+    </div>
+  </div>
+
+  <script>
+    // Elements
+    const playArea = document.getElementById('playArea');
+    const startBtn = document.getElementById('startBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const scoreEl = document.getElementById('score');
+    const comboEl = document.getElementById('combo');
+    const message = document.getElementById('message');
+    const timePlayedEl = document.getElementById('timePlayed');
+    const livesEl = document.getElementById('lives');
+    const difficultySelect = document.getElementById('difficulty');
+
+    let running = false;
+    let score = 0;
+    let combo = 0;
+    let lastPopTime = 0;
+    let lastColor = null;
+    let bubbles = [];
+    let spawnTimer = 0;
+    let spawnInterval = 800; // ms
+    let startTime = 0;
+    let elapsed = 0;
+    let lives = 5;
+
+    // Sound state
+    let soundOn = true;
+
+    // Audio (WebAudio) setup
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function ensureAudio(){ if(!actx){ try{ actx = new AudioCtx(); }catch(e){ actx = null; } } }
+
+    function playPop(){
+      if(!soundOn) return;
+      try{
+        ensureAudio();
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = 'sine';
+        o.frequency.value = 720 + Math.random()*220;
+        o.connect(g);
+        g.connect(actx.destination);
+        g.gain.value = 0.0001;
+        o.start();
+        g.gain.exponentialRampToValueAtTime(0.12, actx.currentTime+0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+0.18);
+        o.stop(actx.currentTime+0.2);
+      }catch(e){}
+    }
+
+    function playCombo(){
+      if(!soundOn) return;
+      try{
+        ensureAudio();
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = 'triangle';
+        o.frequency.value = 880;
+        o.connect(g);
+        g.connect(actx.destination);
+        g.gain.value = 0.0001;
+        o.start();
+        g.gain.exponentialRampToValueAtTime(0.08, actx.currentTime+0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+0.35);
+        o.stop(actx.currentTime+0.4);
+      }catch(e){}
+    }
+
+    function playLifeLost(){
+      if(!soundOn) return;
+      try{
+        ensureAudio();
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = 'square';
+        o.frequency.value = 160;
+        o.connect(g);
+        g.connect(actx.destination);
+        g.gain.value = 0.0001;
+        o.start();
+        g.gain.exponentialRampToValueAtTime(0.08, actx.currentTime+0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+0.5);
+        o.stop(actx.currentTime+0.52);
+      }catch(e){}
+    }
+
+    function playGameOver(){
+      if(!soundOn) return;
+      try{
+        ensureAudio();
+        const o1 = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain();
+        o1.type = 'sawtooth'; o2.type = 'sine';
+        o1.frequency.value = 220; o2.frequency.value = 110;
+        o1.connect(g); o2.connect(g); g.connect(actx.destination);
+        g.gain.value = 0.0001;
+        o1.start(); o2.start();
+        g.gain.exponentialRampToValueAtTime(0.12, actx.currentTime+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+1.0);
+        o1.stop(actx.currentTime+1.05); o2.stop(actx.currentTime+1.05);
+      }catch(e){}
+    }
+
+    function toggleSound(){
+      soundOn = !soundOn;
+      muteBtn.textContent = 'Sound: ' + (soundOn ? 'On' : 'Off');
+      try{
+        if(!soundOn && actx) actx.suspend();
+        else if(soundOn && actx) actx.resume();
+      }catch(e){}
+    }
+    muteBtn.addEventListener('click', toggleSound);
+
+    // Bubble definitions
+    const TYPES = [
+      {color:'linear-gradient(180deg,#7be3ff,#4bd2ff)', points:10, name:'Blue'},
+      {color:'linear-gradient(180deg,#ff8fb1,#ff6b9a)', points:20, name:'Pink'},
+      {color:'linear-gradient(180deg,#ffd08f,#ffb36b)', points:50, name:'Gold'}
+    ];
+
+    const DIFFICULTY = { easy:{spawn:900,lives:7,speedMul:0.9}, normal:{spawn:800,lives:5,speedMul:1.0}, hard:{spawn:600,lives:4,speedMul:1.2} };
+
+    function applyDifficulty(){ const d = DIFFICULTY[difficultySelect.value]; spawnInterval = d.spawn; lives = d.lives; livesEl.textContent = lives; }
+
+    function startGame(){
+      // reset
+      bubbles.forEach(b=>b.el.remove()); bubbles = [];
+      score = 0; combo = 0; lastPopTime = 0; lastColor = null; spawnInterval = DIFFICULTY[difficultySelect.value].spawn; elapsed = 0; lives = DIFFICULTY[difficultySelect.value].lives;
+      scoreEl.textContent = score; comboEl.textContent = combo; timePlayedEl.textContent = '0s'; livesEl.textContent = lives;
+      running = true; startTime = performance.now(); spawnTimer = 0; startBtn.textContent = 'Restart'; message.style.opacity = 0;
+      // unlock audio on user gesture
+      try{ ensureAudio(); if(actx && actx.state==='suspended') actx.resume(); }catch(e){}
+      requestAnimationFrame(loop);
+    }
+
+    function endGame(){
+      running = false; message.textContent = 'Game Over'; message.style.opacity = 1; playGameOver();
+      // show final score briefly
+      setTimeout(()=>{ message.style.opacity = 0 }, 1200);
+    }
+
+    function spawnBubble(){
+      const el = document.createElement('div');
+      el.className = 'bubble';
+      const type = pickType();
+      const size = 36 + Math.random()*48; // 36-84
+      el.style.width = size+'px'; el.style.height = size+'px';
+      el.style.left = (10 + Math.random() * (playArea.clientWidth - size - 20)) + 'px';
+      el.style.bottom = '-120px';
+
+      // color + glow
+      const glow = document.createElement('div'); glow.className = 'glow';
+      glow.style.background = type.color; el.appendChild(glow);
+      el.style.background = type.color;
+      el.textContent = '';
+
+      playArea.appendChild(el);
+
+      const speed = 40 + Math.random()*60 + elapsed*6; // upward speed
+      const sway = (Math.random()*2-1) * 40; // horizontal sway magnitude
+
+      const bubble = {el, type, x: parseFloat(el.style.left), y: -120, size, speed, sway, created: performance.now()};
+      bubbles.push(bubble);
+
+      // click handler
+      el.addEventListener('pointerdown', ()=>{ popBubble(bubble); });
+    }
+
+    function pickType(){
+      // weighted: Blue 60%, Pink 30%, Gold 10%
+      const r = Math.random();
+      if(r < 0.6) return TYPES[0];
+      if(r < 0.9) return TYPES[1];
+      return TYPES[2];
+    }
+
+    function popBubble(b){
+      if(!running) return;
+      // points with combo multiplier
+      const now = performance.now();
+      if(lastColor === b.type.name && now - lastPopTime < 1200){
+        combo += 1;
+      } else {
+        combo = 1; // reset combo
+      }
+      lastColor = b.type.name; lastPopTime = now;
+
+      const mult = 1 + (combo - 1) * 0.25; // 25% per combo
+      const gained = Math.floor(b.type.points * mult);
+      score += gained;
+      scoreEl.textContent = score;
+      comboEl.textContent = combo;
+
+      // play sounds
+      playPop();
+      if(combo > 1) playCombo();
+
+      // visual pop
+      const pop = document.createElement('div'); pop.style.position='absolute'; pop.style.left = b.el.style.left; pop.style.top = (playArea.clientHeight - b.y - b.size/2) + 'px'; pop.style.transform='translateY(-50%)'; pop.style.pointerEvents='none'; pop.style.fontWeight='700'; pop.style.opacity=1; pop.style.transition='opacity .6s, transform .6s'; pop.style.color='#fff'; pop.textContent = '+'+gained;
+      playArea.appendChild(pop);
+      requestAnimationFrame(()=>{ pop.style.transform='translateY(-140px)'; pop.style.opacity=0; setTimeout(()=>pop.remove(),700); });
+
+      // remove bubble
+      b.el.remove(); bubbles = bubbles.filter(x=>x!==b);
+
+      // increase difficulty slightly
+      spawnInterval = Math.max(300, spawnInterval - 10);
+    }
+
+    function loop(now){
+      if(!running) return;
+      const dt = Math.min(40, now - (playArea._lastTime||now));
+      playArea._lastTime = now;
+      elapsed = (now - startTime)/1000;
+
+      // spawn logic
+      spawnTimer += dt;
+      if(spawnTimer > spawnInterval){ spawnBubble(); spawnTimer = 0; }
+
+      // move bubbles
+      for(let i=bubbles.length-1;i>=0;i--){
+        const b = bubbles[i];
+        b.y += b.speed * (dt/1000);
+        // sway as sine wave
+        const swayX = Math.sin((now - b.created)/600 + i) * b.sway;
+        b.el.style.bottom = b.y + 'px';
+        b.el.style.left = (b.x + swayX) + 'px';
+
+        // remove if reached top (miss)
+        if(b.y > playArea.clientHeight + 40){
+          b.el.remove(); bubbles.splice(i,1);
+          lives -= 1; livesEl.textContent = lives;
+          combo = 0; comboEl.textContent = combo; flashMessage('-1 life');
+          playLifeLost();
+          if(lives <= 0){ endGame(); return }
+        }
+      }
+
+      timePlayedEl.textContent = Math.floor(elapsed) + 's';
+      requestAnimationFrame(loop);
+    }
+
+    function flashMessage(txt){
+      message.textContent = txt; message.style.opacity = 1;
+      setTimeout(()=>{ message.style.opacity = 0 }, 600);
+    }
+
+    startBtn.addEventListener('click', ()=>{ startGame(); });
+
+    // allow clicking area to unlock audio on mobile/Chrome autoplay policy
+    playArea.addEventListener('pointerdown', ()=>{ try{ ensureAudio(); if(actx && actx.state==='suspended') actx.resume(); }catch(e){} });
+
+    // small accessibility: allow keyboard to pop nearest bubble
+    window.addEventListener('keydown', (e)=>{
+      if(!running) return;
+      if(e.key === ' ') {
+        // pop highest scoring bubble (Gold preferred)
+        let best = null; let scoreVal = -1;
+        for(const b of bubbles){
+          const val = b.type.points + (b.type.name === lastColor ? 10 : 0);
+          if(val > scoreVal){ scoreVal = val; best = b; }
+        }
+        if(best) popBubble(best);
+      }
+    });
+
+    // initial small spawn for demo
+    for(let i=0;i<3;i++) setTimeout(spawnBubble, 300*i+200);
+
+    // difficulty selector hook
+    difficultySelect.addEventListener('change', ()=>{ applyDifficulty(); });
+
+  </script>
+</body>
+</html>
