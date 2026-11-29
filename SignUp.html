@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Glow Byte Sign Up</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #ffe4ec;
+    }
+
+    /* Background Slideshow */
+    .slideshow-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      z-index: -3;
+      transition: opacity 1s ease-in-out;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 228, 236, 0.4);
+      z-index: -2;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      background-color: #ff4fa1;
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    header h1 {
+      color: white;
+      margin: 0;
+      font-size: 24px;
+    }
+
+    nav a,
+    nav a:visited {
+      color: white;
+      text-decoration: none;
+      margin: 0 15px;
+      font-size: 16px;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    nav a:hover {
+      color: #ffe4ec;
+      text-decoration: underline;
+    }
+
+    /* Page Content */
+    .page-content {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 100px 20px;
+    }
+
+    .signup-box {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      width: 330px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .signup-box h1 {
+      color: #d81b60;
+      margin-bottom: 5px;
+    }
+
+    .signup-box h2 {
+      margin-top: 0;
+      margin-bottom: 15px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #8e24aa;
+      color: white;
+      padding: 10px;
+      width: 100%;
+      border: none;
+      border-radius: 5px;
+      margin-top: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .links {
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .links a {
+      color: #6a1b9a;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .links a:hover {
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    footer {
+      background: #222;
+      color: white;
+      text-align: center;
+      padding: 10px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 10px 20px;
+      }
+      nav a {
+        margin: 0 8px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="slideshow-bg" id="slideshowBg"></div>
+  <div class="overlay"></div>
+
+  <header>
+    <h1>Glow Byte</h1>
+    <nav>
+      <a href="HomePage.html">Home</a>
+      <a href="HomePage.html">About</a>
+      <a href="serviespage.html">Services</a>
+      <a href="Login.html">Login</a>
+      <a href="SignUp.html">Sign Up</a>
+    </nav>
+  </header>
+
+  <div class="page-content">
+    <div class="signup-box">
+      <h1>Glow Byte</h1>
+      <h2>Sign Up</h2>
+
+      <form action="signup.php" method="POST">
+        <input type="text" name="fullname" placeholder="Full Name" required>
+        <input type="email" name="email" placeholder="Your Email" required>
+        <input type="tel" name="phone" placeholder="Phone Number" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <input type="password" name="confirm_password" placeholder="Confirm Password" required>
+        <button type="submit">Sign Up</button>
+      </form>
+
+      <div class="links">
+        Already have an account? <a href="Login.html">Login</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    © 2025 Glow Byte. All Rights Reserved.
+  </footer>
+
+  <script>
+    const slideshowBg = document.getElementById("slideshowBg");
+    const images = ["5.jpeg", "6.jpeg", "7.jpeg"];
+    let index = 0;
+
+    function changeSlide() {
+      slideshowBg.style.opacity = 0;
+      setTimeout(() => {
+        slideshowBg.style.backgroundImage = `url('${images[index]}')`;
+        slideshowBg.style.opacity = 1;
+        index = (index + 1) % images.length;
+      }, 500);
+    }
+
+    slideshowBg.style.backgroundImage = `url('${images[0]}')`;
+    setInterval(changeSlide, 3000);
+  </script>
+
+</body>
+</html>

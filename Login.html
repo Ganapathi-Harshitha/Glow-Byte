@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Glow Byte Login</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: #ffe4ec;
+    }
+
+    /* Background Slideshow */
+    .slideshow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      animation: fade 24s infinite;
+    }
+
+    .slide:nth-child(1) { background-image: url("1.jpeg"); animation-delay: 0s; }
+    .slide:nth-child(2) { background-image: url("2.jpeg"); animation-delay: 6s; }
+    .slide:nth-child(3) { background-image: url("3.jpeg"); animation-delay: 12s; }
+    .slide:nth-child(4) { background-image: url("4.jpg");  animation-delay: 18s; }
+
+    @keyframes fade {
+      0% { opacity: 0; }
+      8% { opacity: 1; }
+      25% { opacity: 1; }
+      33% { opacity: 0; }
+      100% { opacity: 0; }
+    }
+
+    /* Overlay */
+    .video-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 228, 236, 0.4);
+      z-index: -2;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      background-color: #ff4fa1;
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 999;
+    }
+
+    header h1 {
+      color: #fff;
+      font-size: 24px;
+      margin: 0;
+    }
+
+    nav a {
+      color: #fff;
+      margin: 0 15px;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      color: #ffe4ec;
+    }
+
+    /* Content */
+    .page-content {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 100px 16px 20px;
+      z-index: 1;
+    }
+
+    .login-box {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      width: 300px;
+      text-align: center;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .login-box h1 {
+      color: #d81b60;
+      margin-bottom: 10px;
+    }
+
+    .login-box h2 {
+      font-size: 18px;
+      color: #880e4f;
+      margin-bottom: 15px;
+    }
+
+    .role-buttons button {
+      padding: 8px 15px;
+      margin: 5px;
+      border: none;
+      border-radius: 5px;
+      background: #f06292;
+      color: white;
+      cursor: pointer;
+    }
+
+    .role-buttons .active {
+      background: #d81b60;
+    }
+
+    input {
+      width: 90%;
+      padding: 8px;
+      margin: 6px 0;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 10px;
+      background: #8e24aa;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .links {
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .links a {
+      color: #6a1b9a;
+      text-decoration: none;
+    }
+
+    .links a:hover {
+      text-decoration: underline;
+    }
+
+    /* Compact Footer */
+    footer {
+      background: #222;
+      color: #fff;
+      text-align: center;
+      padding: 5px 0;     /* reduced */
+      margin-top: 5px;    /* reduced */
+      font-size: 11px;    /* smaller */
+      position: relative;
+      z-index: 999;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Slideshow -->
+<div class="slideshow">
+  <div class="slide"></div>
+  <div class="slide"></div>
+  <div class="slide"></div>
+  <div class="slide"></div>
+</div>
+
+<div class="video-overlay"></div>
+
+<!-- Header -->
+<header>
+  <h1>Glow Byte</h1>
+  <nav>
+    <a href="HomePage.html">Home</a>
+    <a href="#">About</a>
+    <a href="serviespage.html">Services</a>
+    <a href="Login.html">Login</a>
+    <a href="SignUp.html">Sign Up</a>
+  </nav>
+</header>
+
+<!-- Login Box -->
+<div class="page-content">
+  <div class="login-box">
+    <h1>Glow Byte</h1>
+    <h2 id="loginTitle">User Login</h2>
+
+    <div class="role-buttons">
+      <button id="adminBtn">Admin</button>
+      <button id="userBtn" class="active">User</button>
+    </div>
+
+    <form action="login.php" method="POST">
+      <input type="hidden" id="role" name="role" value="user">
+      <input type="email" name="email" placeholder="Enter Email" required>
+      <input type="password" name="password" placeholder="Enter Password" required>
+      <button type="submit">Login</button>
+    </form>
+
+    <div class="links">
+      <a href="ForgotPassword.html">Forgot Password?</a> |
+      <a href="SignUp.html">Sign Up</a>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <p>&copy; 2025 Glow Byte. All Rights Reserved.</p>
+</footer>
+
+<script>
+  const adminBtn = document.getElementById("adminBtn");
+  const userBtn = document.getElementById("userBtn");
+  const loginTitle = document.getElementById("loginTitle");
+  const roleInput = document.getElementById("role");
+
+  adminBtn.addEventListener("click", () => {
+    loginTitle.textContent = "Admin Login";
+    adminBtn.classList.add("active");
+    userBtn.classList.remove("active");
+    roleInput.value = "admin";
+  });
+
+  userBtn.addEventListener("click", () => {
+    loginTitle.textContent = "User Login";
+    userBtn.classList.add("active");
+    adminBtn.classList.remove("active");
+    roleInput.value = "user";
+  });
+</script>
+
+</body>
+</html>

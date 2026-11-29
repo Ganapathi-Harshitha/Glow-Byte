@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Glow Byte – AI Beauty Assistant</title>
+
+<style>
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #f6f6f6;
+  font-family: "Poppins", Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  background: linear-gradient(90deg, #ff007f, #ff2b8a);
+  padding: 16px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-left h1 {
+  margin: 0;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.portal-text {
+  font-size: 12px;
+  color: #ffe6f0;
+}
+
+.header-right a {
+  margin-left: 20px;
+  text-decoration: none;
+  color: #fff;
+  font-weight: 500;
+}
+
+.logout-btn {
+  background: #ff4da6;
+  padding: 6px 14px;
+  border-radius: 20px;
+}
+
+.page-content {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 50px 20px;
+}
+
+.chat-container {
+  width: 420px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+  padding: 20px;
+}
+
+.chat-header {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.chat-sub {
+  text-align: center;
+  font-size: 13px;
+  color: #777;
+  margin-bottom: 14px;
+}
+
+.quick-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.quick-questions button {
+  padding: 6px 12px;
+  border-radius: 16px;
+  border: none;
+  font-size: 12px;
+  background: #ffe0ec;
+  color: #c2185b;
+  cursor: pointer;
+}
+
+.chat-box {
+  height: 320px;
+  overflow-y: auto;
+  background: #fafafa;
+  border-radius: 14px;
+  padding: 10px;
+}
+
+.user, .bot {
+  padding: 10px 14px;
+  margin: 8px 0;
+  border-radius: 18px;
+  max-width: 85%;
+  font-size: 14px;
+}
+
+.user {
+  background: #ffd1e6;
+  margin-left: auto;
+  text-align: right;
+}
+
+.bot {
+  background: #ede7f6;
+}
+
+.input-area {
+  display: flex;
+  margin-top: 12px;
+}
+
+input {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 20px;
+  border: 1px solid #ccc;
+}
+
+.send-btn {
+  margin-left: 6px;
+  padding: 10px 18px;
+  border-radius: 20px;
+  border: none;
+  background: #ff007f;
+  color: #fff;
+  cursor: pointer;
+}
+
+footer {
+  background: #0b0b0b;
+  color: #bbb;
+  text-align: center;
+  padding: 22px;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Glow Byte</h1>
+    <span class="portal-text">Customer Portal</span>
+  </div>
+  <div class="header-right">
+    <a href="cart.php">🛒 Cart</a>
+    <a href="customer.php">Dashboard</a>
+    <a href="logout.php" class="logout-btn">Log Out</a>
+  </div>
+</header>
+
+<div class="page-content">
+  <div class="chat-container">
+    <div class="chat-header">Glow Byte AI ✨</div>
+    <div class="chat-sub">Choose a question or type your own</div>
+
+    <div class="quick-questions">
+      <button onclick="fillQuestion('What is my skin type?')">Skin Care</button>
+      <button onclick="fillQuestion('Makeup tips for beginners')">Makeup</button>
+      <button onclick="fillQuestion('Best hair color for me')">Hair Care</button>
+      <button onclick="fillQuestion('How to apply magnetic lashes')">Lashes & Brows</button>
+      <button onclick="fillQuestion('Best selling products')">Products</button>
+      <button onclick="fillQuestion('Premium services available')">Services</button>
+      <button onclick="fillQuestion('Costliest product')">Prices</button>
+      <button onclick="fillQuestion('Give me a random beauty tip')">Random ✨</button>
+    </div>
+
+    <div class="chat-box" id="chatBox">
+      <div class="bot">Hi 💕 I’m Glow Byte AI. Ask me anything 😊</div>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="Type or choose a question..." />
+      <button class="send-btn" onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+© 2025 Glow Byte | All Rights Reserved
+</footer>
+
+<script>
+const chatBox = document.getElementById("chatBox");
+const userInput = document.getElementById("userInput");
+
+function fillQuestion(text) {
+  userInput.value = text;
+  userInput.focus();
+}
+
+function addMessage(text, sender) {
+  const msg = document.createElement("div");
+  msg.className = sender;
+  msg.innerText = text;
+  chatBox.appendChild(msg);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function smartReply(msg) {
+  msg = msg.toLowerCase();
+
+  if (msg.includes("skin")) return "Dry → tight, Oily → shiny, Combination → oily T-zone, Sensitive → irritation ✨";
+  if (msg.includes("makeup")) return "Prep skin well 💄 Moisturize and blend lightly.";
+  if (msg.includes("hair")) return "Warm tones → caramel, Cool tones → ash & burgundy 🌸";
+  if (msg.includes("lashes")) return "Magnetic lashes ✨ liner → dry → place gently.";
+  if (msg.includes("best selling")) return "Sunscreen, glow serums & cleansers 💕";
+  if (msg.includes("premium")) return "Advanced facials & personalized consultations 💎";
+  if (msg.includes("costliest")) return "Luxury serums & advanced skin treatments ✨";
+  if (msg.includes("random")) return "Beauty tip ✨ Sunscreen is non-negotiable.";
+  if (msg.includes("bye")) return "Bye 💖 Stay glowing!";
+  if (msg.includes("hi") || msg.includes("hello")) return "Hi 💖 How can I help you glow today?";
+
+  if (msg.includes("eye color"))
+    return "Check eye color in natural daylight 👁️ Common: brown, black, hazel, green, blue.";
+
+  if (msg.includes("concealer"))
+    return "Peach/orange for dark circles, green for redness, yellow to brighten ✨";
+
+  if (msg.includes("cakey"))
+    return "Cakey makeup comes from excess product 💄 Hydrate and blend with a damp sponge.";
+
+  if (msg.includes("lash lift"))
+    return "A lash lift curls natural lashes ✨ Lasts 6–8 weeks.";
+
+  if (msg.includes("remove makeup"))
+    return "Use micellar water, cleansing oil, or aloe vera 🌿";
+
+  if (msg.includes("cat eye"))
+    return "Draw the flick first, then connect back to the lash line 🖤";
+
+  if (msg.includes("aloe vera"))
+    return "Apply aloe vera gel 🌿 Leave 15–20 mins or overnight.";
+
+  if (msg.includes("wrinkle"))
+    return "Use sunscreen daily ☀️ Moisturize and add Vitamin C or retinol.";
+
+  return "That’s an interesting question 😊 Tell me a bit more!";
+}
+
+function sendMessage() {
+  const text = userInput.value.trim();
+  if (!text) return;
+  addMessage(text, "user");
+  userInput.value = "";
+  setTimeout(() => addMessage(smartReply(text), "bot"), 500);
+}
+
+userInput.addEventListener("keypress", e => {
+  if (e.key === "Enter") sendMessage();
+});
+</script>
+
+</body>
+</html>

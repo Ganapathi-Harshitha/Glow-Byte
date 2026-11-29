@@ -1,0 +1,220 @@
+/* ===============================
+   RESET & BASE
+================================ */
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body{
+  font-family:'Poppins',sans-serif;
+  background:#fff8f5;
+  color:#333;
+  text-align:center;
+}
+
+/* ===============================
+   HEADER (SAME AS CART / SETTINGS)
+================================ */
+header{
+  position:sticky;
+  top:0;
+  background:#ff007f;
+  padding:15px 40px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  z-index:1000;
+  color:#fff;
+}
+
+.header-left{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.header-left h1{
+  font-size:24px;
+  font-weight:700;
+}
+
+.portal-text{
+  font-size:13px;
+  color:rgba(255,255,255,0.9);
+}
+
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:30px;
+}
+
+.nav-link{
+  color:#fff;
+  text-decoration:none;
+  font-weight:600;
+}
+
+.nav-link:hover{
+  color:#ffe4ec;
+}
+
+.logout-btn{
+  background:rgba(255,255,255,0.2);
+  padding:8px 14px;
+  border-radius:8px;
+  color:#fff;
+  text-decoration:none;
+  font-weight:600;
+}
+
+/* ===============================
+   PAGE TITLE
+================================ */
+.page-title{
+  padding:30px 20px;
+  background:linear-gradient(to right,#ff007f,#ff66a3);
+  color:#fff;
+  font-size:26px;
+  font-weight:700;
+}
+
+/* ===============================
+   CAMERA SECTION
+================================ */
+.camera-section{
+  background:#fff;
+  width:90%;
+  max-width:600px;
+  margin:40px auto 20px;
+  padding:25px;
+  border-radius:12px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.08);
+}
+
+video{
+  width:100%;
+  max-width:350px;
+  border-radius:12px;
+  border:2px solid #eee;
+  margin-bottom:15px;
+}
+
+/* ===============================
+   BUTTONS
+================================ */
+button{
+  background:#ff007f;
+  color:#fff;
+  border:none;
+  padding:10px 18px;
+  border-radius:8px;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  margin:6px;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#e60073;
+}
+
+/* ===============================
+   UPLOAD INPUT
+================================ */
+input[type="file"]{
+  margin:20px auto;
+  padding:10px;
+  border-radius:6px;
+  border:1px solid #ddd;
+  background:#fff;
+  width:90%;
+  max-width:400px;
+}
+
+/* ===============================
+   CONTROLS CARD
+================================ */
+.controls{
+  background:#fff;
+  width:90%;
+  max-width:900px;
+  margin:30px auto;
+  padding:20px;
+  border-radius:30px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.08);
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  align-items:center;
+  justify-content:center;
+}
+
+.controls label{
+  font-weight:600;
+  font-size:14px;
+}
+
+.controls input[type="color"]{
+  width:42px;
+  height:32px;
+  border:none;
+}
+
+.controls input[type="range"]{
+  width:120px;
+}
+
+/* ===============================
+   CANVAS
+================================ */
+canvas{
+  margin:30px auto;
+  display:block;
+  background:#fff;
+  border-radius:12px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.08);
+  border:2px solid #eee;
+}
+
+/* ===============================
+   HR
+================================ */
+hr{
+  width:80%;
+  margin:40px auto;
+  border:none;
+  border-top:1px solid #eee;
+}
+
+/* ===============================
+   FOOTER
+================================ */
+footer{
+  background:#ff007f;
+  color:#fff;
+  text-align:center;
+  padding:20px;
+  margin-top:60px;
+}
+
+/* ===============================
+   RESPONSIVE
+================================ */
+@media(max-width:768px){
+  .header-right{
+    gap:15px;
+  }
+
+  .page-title{
+    font-size:22px;
+  }
+
+  .controls{
+    flex-direction:column;
+    border-radius:16px;
+  }
+}

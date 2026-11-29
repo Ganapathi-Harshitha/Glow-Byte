@@ -1,0 +1,189 @@
+<?php
+session_start();
+
+/* 🔒 SECURITY CHECK */
+if (!isset($_SESSION['cid'])) {
+    header("Location: Login.html");
+    exit();
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST['total_amount'], $_POST['method'])) {
+    echo "Invalid access";
+    exit();
+}
+
+$total = (int) $_POST['total_amount'];
+$method = htmlspecialchars($_POST['method']);
+
+if ($total <= 0) {
+    echo "Invalid payment amount";
+    exit();
+}
+
+/* 🔑 GENERATE REALISTIC TRANSACTION ID */
+$txn_id = "TXN" . strtoupper(bin2hex(random_bytes(4)));
+$date = date("d M Y, h:i A");
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Successful</title>
+
+<style>
+/* ---------- GLOBAL ---------- */
+body {
+  margin: 0;
+  height: 100vh;
+  background: #f2f4f7;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ---------- CARD ---------- */
+.success-wrapper {
+  background: #fff;
+  width: 100%;
+  max-width: 380px;
+  padding: 30px 22px;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+  text-align: center;
+  animation: fadeUp 0.7s ease;
+}
+
+/* ---------- CHECK ICON ---------- */
+.check-circle {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: #e6f7ef;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: auto;
+}
+
+.check-circle svg {
+  width: 44px;
+  height: 44px;
+  stroke: #16a34a;
+  stroke-width: 4;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: draw 0.6s ease forwards;
+}
+
+/* ---------- TEXT ---------- */
+h2 {
+  margin: 18px 0 6px;
+  font-size: 22px;
+  color: #111;
+}
+
+p {
+  margin: 0;
+  font-size: 14px;
+  color: #666;
+}
+
+/* ---------- DETAILS ---------- */
+.details {
+  margin: 22px 0;
+  border-top: 1px dashed #ddd;
+  padding-top: 14px;
+  text-align: left;
+  font-size: 14px;
+}
+
+.details div {
+  display: flex;
+  justify-content: space-between;
+  margin: 7px 0;
+  color: #444;
+}
+
+.details strong {
+  color: #000;
+}
+
+/* ---------- BUTTON ---------- */
+.btn {
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #16a34a;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #12803c;
+}
+
+/* ---------- ANIMATIONS ---------- */
+@keyframes draw {
+  from { stroke-dasharray: 60; stroke-dashoffset: 60; }
+  to { stroke-dasharray: 60; stroke-dashoffset: 0; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- MOBILE ---------- */
+@media (max-width: 480px) {
+  .success-wrapper {
+    margin: 0 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔔 SUCCESS SOUND -->
+<audio autoplay>
+  <source src="https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3" type="audio/mpeg">
+</audio>
+
+<div class="success-wrapper">
+
+  <div class="check-circle">
+    <svg viewBox="0 0 24 24">
+      <path d="M5 13l4 4L19 7"></path>
+    </svg>
+  </div>
+
+  <h2>Payment Successful</h2>
+  <p>Your transaction has been completed</p>
+
+  <div class="details">
+    <div><span>Amount Paid</span><strong>₹<?= $total ?></strong></div>
+    <div><span>Payment Method</span><strong><?= $method ?></strong></div>
+    <div><span>Transaction ID</span><strong><?= $txn_id ?></strong></div>
+    <div><span>Date</span><strong><?= $date ?></strong></div>
+    <div><span>Status</span><strong style="color:#16a34a;">Success</strong></div>
+  </div>
+
+  <button class="btn" onclick="goDashboard()">Go to Dashboard</button>
+
+</div>
+
+<script>
+function goDashboard(){
+  window.location.href = "customer.php";
+}
+</script>
+
+</body>
+</html>
